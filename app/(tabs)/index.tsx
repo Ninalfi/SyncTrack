@@ -1,98 +1,253 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { ScrollView, View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { router } from "expo-router";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+const projects = [
+  { id: 1, title: "Solar System Diorama", subject: "Science", dueDate: "2024-05-15", progress: 75, status: "In Progress" },
+  { id: 2, title: "Historical Timeline App", subject: "History", dueDate: "2024-06-01", progress: 60, status: "Pending Update" },
+  { id: 3, title: "Weather Tracking App", subject: "ICT", dueDate: "2024-06-20", progress: 40, status: "Needs Attention" },
+];
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const totalProjects = projects.length;
+  const pendingProjects = projects.filter((project) => project.progress < 80).length;
+  const averageProgress = Math.round(
+    projects.reduce((sum, project) => sum + project.progress, 0) / projects.length
+  );
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  return (
+    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+      <View style={styles.hero}>
+        <Text style={styles.appName}>SyncTrack</Text>
+        <Text style={styles.title}>Manage Projects Smarter</Text>
+        <Text style={styles.subtitle}>
+          Track student progress, monitor deadlines, and review updates in one clean dashboard.
+        </Text>
+
+        <TouchableOpacity
+          style={styles.button}
+          onPress={() => router.push("/(tabs)/dashboard")}
+        >
+          <Text style={styles.buttonText}>View Dashboard</Text>
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.statsRow}>
+        <View style={styles.statCard}>
+          <Text style={styles.statNumber}>{totalProjects}</Text>
+          <Text style={styles.statLabel}>Total Projects</Text>
+        </View>
+
+        <View style={styles.statCard}>
+          <Text style={styles.statNumber}>{pendingProjects}</Text>
+          <Text style={styles.statLabel}>Need Review</Text>
+        </View>
+
+        <View style={styles.statCard}>
+          <Text style={styles.statNumber}>{averageProgress}%</Text>
+          <Text style={styles.statLabel}>Avg Progress</Text>
+        </View>
+      </View>
+
+      <View style={styles.card}>
+        <View style={styles.sectionHeader}>
+          <Text style={styles.cardTitle}>Active Projects</Text>
+          <Text style={styles.sectionLink}>View all</Text>
+        </View>
+
+        {projects.map((project) => (
+          <View key={project.id} style={styles.projectCard}>
+            <View style={styles.projectHeader}>
+              <Text style={styles.projectTitle}>{project.title}</Text>
+              <Text style={styles.projectProgress}>{project.progress}%</Text>
+            </View>
+
+            <View style={styles.progressBg}>
+              <View style={[styles.progressFill, { width: `${project.progress}%` }]} />
+            </View>
+
+            <View style={styles.projectFooter}>
+              <Text style={styles.tag}>{project.subject}</Text>
+              <Text style={styles.dueDate}>Due {project.dueDate}</Text>
+            </View>
+
+            <Text
+              style={[
+                styles.status,
+                project.progress < 60 && styles.statusDanger,
+                project.progress >= 80 && styles.statusGood,
+              ]}
+            >
+              {project.status}
+            </Text>
+          </View>
+        ))}
+      </View>
+
+      <View style={styles.bottomSpace} />
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: {
+    flex: 1,
+    backgroundColor: "#0B1120",
+    padding: 18,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  hero: {
+    backgroundColor: "#111827",
+    padding: 24,
+    borderRadius: 26,
+    marginBottom: 18,
+    borderWidth: 1,
+    borderColor: "#1E293B",
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  appName: {
+    color: "#60A5FA",
+    fontSize: 14,
+    fontWeight: "900",
+    marginBottom: 12,
+  },
+  title: {
+    color: "#F8FAFC",
+    fontSize: 31,
+    fontWeight: "900",
+    lineHeight: 37,
+  },
+  subtitle: {
+    color: "#CBD5E1",
+    fontSize: 15,
+    lineHeight: 23,
+    marginTop: 12,
+    marginBottom: 22,
+  },
+  button: {
+    backgroundColor: "#2563EB",
+    paddingVertical: 15,
+    borderRadius: 16,
+  },
+  buttonText: {
+    color: "#FFFFFF",
+    textAlign: "center",
+    fontSize: 16,
+    fontWeight: "900",
+  },
+  statsRow: {
+    flexDirection: "row",
+    gap: 10,
+    marginBottom: 18,
+  },
+  statCard: {
+    flex: 1,
+    backgroundColor: "#020617",
+    borderWidth: 1,
+    borderColor: "#1E293B",
+    borderRadius: 18,
+    padding: 16,
+  },
+  statNumber: {
+    color: "#F8FAFC",
+    fontSize: 24,
+    fontWeight: "900",
+  },
+  statLabel: {
+    color: "#94A3B8",
+    fontSize: 11,
+    marginTop: 5,
+    fontWeight: "700",
+  },
+  card: {
+    backgroundColor: "#020617",
+    borderWidth: 1,
+    borderColor: "#1E293B",
+    borderRadius: 22,
+    padding: 16,
+    marginBottom: 18,
+  },
+  sectionHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 14,
+  },
+  cardTitle: {
+    color: "#F8FAFC",
+    fontSize: 20,
+    fontWeight: "900",
+  },
+  sectionLink: {
+    color: "#60A5FA",
+    fontSize: 13,
+    fontWeight: "800",
+  },
+  projectCard: {
+    backgroundColor: "#111827",
+    borderWidth: 1,
+    borderColor: "#1E293B",
+    borderRadius: 18,
+    padding: 15,
+    marginBottom: 12,
+  },
+  projectHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: 10,
+  },
+  projectTitle: {
+    color: "#F8FAFC",
+    fontSize: 15,
+    fontWeight: "900",
+    flex: 1,
+  },
+  projectProgress: {
+    color: "#60A5FA",
+    fontSize: 14,
+    fontWeight: "900",
+  },
+  progressBg: {
+    height: 8,
+    backgroundColor: "#1E293B",
+    borderRadius: 20,
+    marginTop: 12,
+  },
+  progressFill: {
+    height: 8,
+    backgroundColor: "#2563EB",
+    borderRadius: 20,
+  },
+  projectFooter: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginTop: 12,
+  },
+  tag: {
+    color: "#E5E7EB",
+    backgroundColor: "#1E293B",
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 10,
+    overflow: "hidden",
+    fontSize: 11,
+    fontWeight: "800",
+  },
+  dueDate: {
+    color: "#94A3B8",
+    fontSize: 12,
+  },
+  status: {
+    color: "#F59E0B",
+    marginTop: 10,
+    fontSize: 12,
+    fontWeight: "900",
+  },
+  statusDanger: {
+    color: "#EF4444",
+  },
+  statusGood: {
+    color: "#22C55E",
+  },
+  bottomSpace: {
+    height: 100,
   },
 });
