@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   TextInput,
 } from "react-native";
-import { router } from "expo-router";
+import { router, Redirect } from "expo-router";
 import { projects } from "../../data/projects";
 
 type FilterType = "All" | "On Track" | "Review" | "Attention";
@@ -17,6 +17,8 @@ function getStatus(progress: number) {
   if (progress >= 60) return "Review";
   return "Attention";
 }
+
+
 
 export default function HomeScreen() {
   const [searchText, setSearchText] = useState("");

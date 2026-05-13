@@ -1,259 +1,204 @@
-import { useState } from "react";
-import {
-  ScrollView,
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-} from "react-native";
+import { ScrollView, View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
-const quizQuestions = [
+const messages = [
   {
-    question: "What does CPU stand for?",
-    options: ["Central Process Unit", "Central Processing Unit", "Computer Personal Unit"],
-    answer: "Central Processing Unit",
+    id: "1",
+    name: "Dr. Smith",
+    role: "Professor",
+    online: true,
+    unread: 2,
+    lastMessage: "Please update your project progress.",
+    time: "2 min ago",
   },
   {
-    question: "Which one is an operating system?",
-    options: ["Google Chrome", "Microsoft Word", "Windows"],
-    answer: "Windows",
-  },
-  {
-    question: "What is RAM used for?",
-    options: ["Temporary memory", "Printing documents", "Charging laptop"],
-    answer: "Temporary memory",
+    id: "2",
+    name: "Mr. Ahmed",
+    role: "Professor",
+    online: false,
+    unread: 0,
+    lastMessage: "Weather app UI looks good.",
+    time: "1 hour ago",
   },
 ];
 
-type Todo = {
-  id: number;
-  title: string;
-  completed: boolean;
-};
+const submissions = [
+  {
+    id: "1",
+    fileName: "Project_Report.pdf",
+    project: "Solar System Diorama",
+    status: "Approved",
+    uploadedAt: "Today",
+  },
+  {
+    id: "2",
+    fileName: "UI_Prototype.zip",
+    project: "Weather Tracking App",
+    status: "Pending Review",
+    uploadedAt: "Yesterday",
+  },
+];
+
+const resources = [
+  {
+    id: "1",
+    title: "React Native Notes",
+    type: "PDF",
+    subject: "ICT",
+  },
+  {
+    id: "2",
+    title: "Project Submission Template",
+    type: "DOCX",
+    subject: "General",
+  },
+  {
+    id: "3",
+    title: "Operating Systems Guide",
+    type: "Video",
+    subject: "Computing",
+  },
+];
+
+const aiSuggestions = [
+  "Help me improve my dashboard UI",
+  "Explain CPU scheduling",
+  "Suggest project ideas",
+  "Help debug React Native error",
+];
 
 export default function ExploreScreen() {
-  const [task, setTask] = useState("");
-  const [todos, setTodos] = useState<Todo[]>([
-    { id: 1, title: "Review Solar System Diorama update", completed: false },
-    { id: 2, title: "Prepare notes for History project", completed: true },
-  ]);
-
-  const [selectedAnswers, setSelectedAnswers] = useState<{ [key: number]: string }>({});
-  const [score, setScore] = useState<number | null>(null);
-
-  const completedTasks = todos.filter((todo) => todo.completed).length;
-  const pendingTasks = todos.length - completedTasks;
-
-  function addTodo() {
-    if (!task.trim()) return;
-
-    const newTodo = {
-      id: Date.now(),
-      title: task.trim(),
-      completed: false,
-    };
-
-    setTodos([newTodo, ...todos]);
-    setTask("");
-  }
-
-  function toggleTodo(id: number) {
-    setTodos(
-      todos.map((todo) =>
-        todo.id === id ? { ...todo, completed: !todo.completed } : todo
-      )
-    );
-  }
-
-  function removeTodo(id: number) {
-    setTodos(todos.filter((todo) => todo.id !== id));
-  }
-
-  function clearCompleted() {
-    setTodos(todos.filter((todo) => !todo.completed));
-  }
-
-  function submitQuiz() {
-    let total = 0;
-
-    quizQuestions.forEach((item, index) => {
-      if (selectedAnswers[index] === item.answer) {
-        total++;
-      }
-    });
-
-    setScore(total);
-  }
-
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-      <View style={styles.header}>
-        <Text style={styles.pageTitle}>Workspace</Text>
-        <Text style={styles.subtitle}>
-          Organise your tasks and complete professor quizzes.
-        </Text>
-      </View>
-
-      <View style={styles.statsRow}>
-        <View style={styles.statCard}>
-          <Text style={styles.statNumber}>{todos.length}</Text>
-          <Text style={styles.statLabel}>Total Tasks</Text>
-        </View>
-
-        <View style={styles.statCard}>
-          <Text style={styles.statNumber}>{pendingTasks}</Text>
-          <Text style={styles.statLabel}>Pending</Text>
-        </View>
-
-        <View style={styles.statCard}>
-          <Text style={styles.statNumber}>{completedTasks}</Text>
-          <Text style={styles.statLabel}>Done</Text>
-        </View>
-      </View>
+      <Text style={styles.pageTitle}>Workspace</Text>
+      <Text style={styles.subtitle}>
+        Communicate, submit files, access resources, and get AI-powered support.
+      </Text>
 
       <View style={styles.card}>
         <View style={styles.cardHeader}>
           <View>
-            <Text style={styles.cardTitle}>To-Do List</Text>
-            <Text style={styles.cardSubtitle}>Track your study and project tasks</Text>
+            <Text style={styles.cardTitle}>Messages</Text>
+            <Text style={styles.cardSubtitle}>Chat with professors</Text>
           </View>
-
-          {completedTasks > 0 && (
-            <TouchableOpacity onPress={clearCompleted}>
-              <Text style={styles.clearText}>Clear done</Text>
-            </TouchableOpacity>
-          )}
+          <Ionicons name="chatbubbles-outline" size={24} color="#60A5FA" />
         </View>
 
-        <View style={styles.inputRow}>
-          <TextInput
-            style={styles.input}
-            placeholder="Add a new task..."
-            placeholderTextColor="#64748B"
-            value={task}
-            onChangeText={setTask}
-            onSubmitEditing={addTodo}
-          />
-
-          <TouchableOpacity style={styles.addButton} onPress={addTodo}>
-            <Ionicons name="add" size={24} color="#FFFFFF" />
-          </TouchableOpacity>
-        </View>
-
-        {todos.length === 0 ? (
-          <View style={styles.emptyBox}>
-            <Ionicons name="checkmark-done-circle-outline" size={34} color="#64748B" />
-            <Text style={styles.emptyText}>No tasks yet. Add your first task above.</Text>
-          </View>
-        ) : (
-          todos.map((todo) => (
-            <View key={todo.id} style={styles.todoItem}>
-              <TouchableOpacity
-                style={[
-                  styles.checkbox,
-                  todo.completed && styles.checkboxChecked,
-                ]}
-                onPress={() => toggleTodo(todo.id)}
-              >
-                {todo.completed && (
-                  <Ionicons name="checkmark" size={16} color="#FFFFFF" />
-                )}
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.todoContent}
-                onPress={() => toggleTodo(todo.id)}
-              >
-                <Text
-                  style={[
-                    styles.todoText,
-                    todo.completed && styles.todoTextCompleted,
-                  ]}
-                >
-                  {todo.title}
-                </Text>
-
-                <Text
-                  style={[
-                    styles.todoStatus,
-                    todo.completed ? styles.doneText : styles.pendingText,
-                  ]}
-                >
-                  {todo.completed ? "Marked as completed" : "Not marked yet"}
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity onPress={() => removeTodo(todo.id)}>
-                <Ionicons name="trash-outline" size={20} color="#EF4444" />
-              </TouchableOpacity>
+        {messages.map((item) => (
+          <TouchableOpacity
+            key={item.id}
+            style={styles.messageCard}
+            onPress={() => router.push(`/chat/${item.id}`)}
+          >
+            <View style={styles.avatar}>
+              <Text style={styles.avatarText}>{item.name.charAt(0)}</Text>
             </View>
-          ))
-        )}
+
+            <View style={{ flex: 1 }}>
+              <View style={styles.rowBetween}>
+                <Text style={styles.messageName}>{item.name}</Text>
+                <Text style={styles.timeText}>{item.time}</Text>
+              </View>
+
+              <Text style={styles.roleText}>{item.role}</Text>
+              <Text style={styles.previewText}>{item.lastMessage}</Text>
+            </View>
+
+            {item.unread > 0 && (
+              <View style={styles.unreadBadge}>
+                <Text style={styles.unreadText}>{item.unread}</Text>
+              </View>
+            )}
+          </TouchableOpacity>
+        ))}
       </View>
 
       <View style={styles.card}>
         <View style={styles.cardHeader}>
           <View>
-            <Text style={styles.cardTitle}>Professor Quiz</Text>
-            <Text style={styles.cardSubtitle}>Complete assigned knowledge checks</Text>
+            <Text style={styles.cardTitle}>File Submission Center</Text>
+            <Text style={styles.cardSubtitle}>Upload and track project files</Text>
           </View>
-
-          <View style={styles.quizBadge}>
-            <Text style={styles.quizBadgeText}>{quizQuestions.length} Questions</Text>
-          </View>
+          <Ionicons name="cloud-upload-outline" size={24} color="#22C55E" />
         </View>
 
-        {quizQuestions.map((item, index) => (
-          <View key={index} style={styles.questionBox}>
-            <Text style={styles.questionText}>
-              {index + 1}. {item.question}
-            </Text>
-
-            {item.options.map((option) => {
-              const selected = selectedAnswers[index] === option;
-
-              return (
-                <TouchableOpacity
-                  key={option}
-                  style={[styles.optionButton, selected && styles.selectedOption]}
-                  onPress={() =>
-                    setSelectedAnswers({
-                      ...selectedAnswers,
-                      [index]: option,
-                    })
-                  }
-                >
-                  <View style={[styles.radioCircle, selected && styles.radioSelected]}>
-                    {selected && <View style={styles.radioDot} />}
-                  </View>
-
-                  <Text style={[styles.optionText, selected && styles.selectedOptionText]}>
-                    {option}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        ))}
-
-        <TouchableOpacity style={styles.submitButton} onPress={submitQuiz}>
-          <Text style={styles.submitText}>Submit Quiz</Text>
+        <TouchableOpacity style={styles.uploadButton}>
+          <Ionicons name="add-circle-outline" size={20} color="#FFFFFF" />
+          <Text style={styles.uploadText}>Upload New File</Text>
         </TouchableOpacity>
 
-        {score !== null && (
-          <View style={styles.resultBox}>
-            <Text style={styles.resultText}>
-              Score: {score}/{quizQuestions.length}
-            </Text>
-            <Text style={styles.resultSubText}>
-              {score === quizQuestions.length
-                ? "Excellent work!"
-                : "Review your answers and try again."}
+        {submissions.map((item) => (
+          <View key={item.id} style={styles.fileCard}>
+            <Ionicons name="document-text-outline" size={24} color="#60A5FA" />
+
+            <View style={{ flex: 1 }}>
+              <Text style={styles.fileName}>{item.fileName}</Text>
+              <Text style={styles.fileMeta}>
+                {item.project} • {item.uploadedAt}
+              </Text>
+            </View>
+
+            <Text
+              style={[
+                styles.status,
+                item.status === "Approved" ? styles.approved : styles.pending,
+              ]}
+            >
+              {item.status}
             </Text>
           </View>
-        )}
+        ))}
+      </View>
+
+      <View style={styles.card}>
+        <View style={styles.cardHeader}>
+          <View>
+            <Text style={styles.cardTitle}>Resource Library</Text>
+            <Text style={styles.cardSubtitle}>Learning materials from professors</Text>
+          </View>
+          <Ionicons name="library-outline" size={24} color="#F59E0B" />
+        </View>
+
+        {resources.map((item) => (
+          <View key={item.id} style={styles.resourceCard}>
+            <View style={styles.resourceIcon}>
+              <Text style={styles.resourceType}>{item.type}</Text>
+            </View>
+
+            <View style={{ flex: 1 }}>
+              <Text style={styles.resourceTitle}>{item.title}</Text>
+              <Text style={styles.resourceSubject}>{item.subject}</Text>
+            </View>
+
+            <Ionicons name="download-outline" size={22} color="#60A5FA" />
+          </View>
+        ))}
+      </View>
+
+      <View style={styles.aiCard}>
+        <View style={styles.cardHeader}>
+          <View>
+            <Text style={styles.cardTitle}>SyncTrack AI Assistant</Text>
+            <Text style={styles.aiSubtitle}>Ask for project help, explanations, or debugging support</Text>
+          </View>
+          <Ionicons name="sparkles-outline" size={26} color="#DBEAFE" />
+        </View>
+
+        {aiSuggestions.map((item, index) => (
+          <TouchableOpacity
+            key={index}
+            style={styles.aiSuggestion}
+            onPress={() => router.push(`/ai?prompt=${encodeURIComponent(item)}`)}
+          >
+            <Text style={styles.aiSuggestionText}>{item}</Text>
+            <Ionicons name="arrow-forward-outline" size={18} color="#DBEAFE" />
+          </TouchableOpacity>
+        ))}
+
+        <TouchableOpacity style={styles.aiButton} onPress={() => router.push("/ai")}>
+          <Text style={styles.aiButtonText}>Open AI Assistant</Text>
+        </TouchableOpacity>
       </View>
 
       <View style={{ height: 110 }} />
@@ -267,50 +212,32 @@ const styles = StyleSheet.create({
     backgroundColor: "#0B1120",
     padding: 20,
   },
-  header: {
-    marginTop: 8,
-    marginBottom: 18,
-  },
   pageTitle: {
     color: "#F8FAFC",
     fontSize: 34,
     fontWeight: "900",
+    marginTop: 8,
   },
   subtitle: {
     color: "#94A3B8",
     marginTop: 8,
+    marginBottom: 20,
     lineHeight: 22,
-  },
-  statsRow: {
-    flexDirection: "row",
-    gap: 10,
-    marginBottom: 18,
-  },
-  statCard: {
-    flex: 1,
-    backgroundColor: "#020617",
-    borderWidth: 1,
-    borderColor: "#1E293B",
-    borderRadius: 18,
-    padding: 15,
-  },
-  statNumber: {
-    color: "#F8FAFC",
-    fontSize: 24,
-    fontWeight: "900",
-  },
-  statLabel: {
-    color: "#94A3B8",
-    fontSize: 11,
-    marginTop: 5,
-    fontWeight: "700",
   },
   card: {
     backgroundColor: "#111827",
     borderWidth: 1,
     borderColor: "#1E293B",
     borderRadius: 24,
-    padding: 20,
+    padding: 18,
+    marginBottom: 20,
+  },
+  aiCard: {
+    backgroundColor: "#172554",
+    borderWidth: 1,
+    borderColor: "#2563EB",
+    borderRadius: 24,
+    padding: 18,
     marginBottom: 20,
   },
   cardHeader: {
@@ -318,11 +245,10 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: 12,
     marginBottom: 16,
-    alignItems: "flex-start",
   },
   cardTitle: {
     color: "#F8FAFC",
-    fontSize: 22,
+    fontSize: 21,
     fontWeight: "900",
   },
   cardSubtitle: {
@@ -330,190 +256,175 @@ const styles = StyleSheet.create({
     marginTop: 4,
     fontSize: 13,
   },
-  clearText: {
-    color: "#60A5FA",
-    fontWeight: "800",
-    fontSize: 12,
-    marginTop: 5,
+  aiSubtitle: {
+    color: "#DBEAFE",
+    marginTop: 4,
+    fontSize: 13,
+    lineHeight: 20,
   },
-  inputRow: {
-    flexDirection: "row",
-    gap: 10,
-    marginBottom: 14,
-  },
-  input: {
-    flex: 1,
-    backgroundColor: "#020617",
-    borderWidth: 1,
-    borderColor: "#1E293B",
-    borderRadius: 16,
-    paddingHorizontal: 14,
-    paddingVertical: 13,
-    color: "#F8FAFC",
-  },
-  addButton: {
-    width: 50,
-    height: 50,
-    backgroundColor: "#2563EB",
-    borderRadius: 16,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  emptyBox: {
-    alignItems: "center",
-    padding: 24,
-    borderWidth: 1,
-    borderColor: "#1E293B",
-    borderRadius: 18,
-    backgroundColor: "#020617",
-  },
-  emptyText: {
-    color: "#64748B",
-    marginTop: 8,
-    textAlign: "center",
-  },
-  todoItem: {
+  messageCard: {
     backgroundColor: "#020617",
     borderWidth: 1,
     borderColor: "#1E293B",
     borderRadius: 18,
     padding: 14,
-    marginTop: 10,
+    marginBottom: 12,
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
   },
-  checkbox: {
-    width: 24,
-    height: 24,
-    borderRadius: 8,
-    borderWidth: 2,
-    borderColor: "#475569",
+  avatar: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: "#2563EB",
     alignItems: "center",
     justifyContent: "center",
   },
-  checkboxChecked: {
-    backgroundColor: "#22C55E",
-    borderColor: "#22C55E",
+  avatarText: {
+    color: "#FFFFFF",
+    fontWeight: "900",
+    fontSize: 18,
   },
-  todoContent: {
-    flex: 1,
+  rowBetween: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: 8,
   },
-  todoText: {
-    color: "#E5E7EB",
-    fontWeight: "800",
-    fontSize: 14,
+  messageName: {
+    color: "#F8FAFC",
+    fontWeight: "900",
+    fontSize: 15,
   },
-  todoTextCompleted: {
+  timeText: {
     color: "#64748B",
-    textDecorationLine: "line-through",
-  },
-  todoStatus: {
-    marginTop: 4,
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: "700",
   },
-  doneText: {
-    color: "#22C55E",
+  roleText: {
+    color: "#60A5FA",
+    fontSize: 12,
+    marginTop: 2,
+    fontWeight: "700",
   },
-  pendingText: {
-    color: "#F59E0B",
+  previewText: {
+    color: "#94A3B8",
+    marginTop: 4,
+    fontSize: 13,
   },
-  quizBadge: {
-    backgroundColor: "#1E293B",
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    borderRadius: 20,
+  unreadBadge: {
+    backgroundColor: "#EF4444",
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  quizBadgeText: {
-    color: "#CBD5E1",
-    fontSize: 11,
+  unreadText: {
+    color: "#FFFFFF",
+    fontSize: 12,
     fontWeight: "900",
   },
-  questionBox: {
+  uploadButton: {
+    backgroundColor: "#2563EB",
+    padding: 14,
+    borderRadius: 16,
+    flexDirection: "row",
+    gap: 8,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 14,
+  },
+  uploadText: {
+    color: "#FFFFFF",
+    fontWeight: "900",
+  },
+  fileCard: {
     backgroundColor: "#020617",
     borderWidth: 1,
     borderColor: "#1E293B",
-    borderRadius: 18,
-    padding: 16,
-    marginBottom: 14,
-  },
-  questionText: {
-    color: "#F8FAFC",
-    fontSize: 16,
-    fontWeight: "900",
-    marginBottom: 12,
-  },
-  optionButton: {
-    borderWidth: 1,
-    borderColor: "#334155",
-    borderRadius: 14,
-    padding: 13,
+    borderRadius: 16,
+    padding: 14,
     marginBottom: 10,
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
+    gap: 12,
   },
-  selectedOption: {
-    backgroundColor: "#172554",
+  fileName: {
+    color: "#F8FAFC",
+    fontWeight: "900",
+  },
+  fileMeta: {
+    color: "#94A3B8",
+    marginTop: 4,
+    fontSize: 12,
+  },
+  status: {
+    fontSize: 11,
+    fontWeight: "900",
+  },
+  approved: {
+    color: "#22C55E",
+  },
+  pending: {
+    color: "#F59E0B",
+  },
+  resourceCard: {
+    backgroundColor: "#020617",
+    borderWidth: 1,
+    borderColor: "#1E293B",
+    borderRadius: 16,
+    padding: 14,
+    marginBottom: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  resourceIcon: {
+    backgroundColor: "#1E293B",
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: 12,
+  },
+  resourceType: {
+    color: "#F8FAFC",
+    fontSize: 11,
+    fontWeight: "900",
+  },
+  resourceTitle: {
+    color: "#F8FAFC",
+    fontWeight: "900",
+  },
+  resourceSubject: {
+    color: "#94A3B8",
+    marginTop: 4,
+    fontSize: 12,
+  },
+  aiSuggestion: {
+    backgroundColor: "#1E3A8A",
+    borderWidth: 1,
     borderColor: "#2563EB",
+    padding: 14,
+    borderRadius: 16,
+    marginBottom: 10,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
   },
-  optionText: {
-    color: "#CBD5E1",
-    fontWeight: "700",
+  aiSuggestionText: {
+    color: "#DBEAFE",
+    fontWeight: "800",
     flex: 1,
   },
-  selectedOptionText: {
-    color: "#FFFFFF",
-  },
-  radioCircle: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    borderWidth: 2,
-    borderColor: "#64748B",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  radioSelected: {
-    borderColor: "#60A5FA",
-  },
-  radioDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: "#60A5FA",
-  },
-  submitButton: {
-    backgroundColor: "#2563EB",
-    padding: 15,
+  aiButton: {
+    backgroundColor: "#DBEAFE",
+    padding: 14,
     borderRadius: 16,
     marginTop: 8,
   },
-  submitText: {
-    color: "#FFFFFF",
+  aiButtonText: {
+    color: "#172554",
     textAlign: "center",
     fontWeight: "900",
-    fontSize: 16,
-  },
-  resultBox: {
-    backgroundColor: "#052E16",
-    borderWidth: 1,
-    borderColor: "#22C55E",
-    padding: 15,
-    borderRadius: 16,
-    marginTop: 14,
-  },
-  resultText: {
-    color: "#BBF7D0",
-    textAlign: "center",
-    fontWeight: "900",
-    fontSize: 16,
-  },
-  resultSubText: {
-    color: "#86EFAC",
-    textAlign: "center",
-    marginTop: 4,
-    fontWeight: "700",
   },
 });
